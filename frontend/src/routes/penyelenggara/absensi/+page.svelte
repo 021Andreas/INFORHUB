@@ -2,6 +2,7 @@
   import QRCode from 'qrcode';
   import { api } from '#lib/api.js';
   import Icon from '#lib/components/Icon.svelte';
+  import EventCard from '#lib/components/EventCard.svelte';
 
   let selectedEventId = $state('');
   let showFullscreen = $state(false);
@@ -128,18 +129,8 @@
     </div>
   </div>
 
-  <section class="panel event-selector">
-    <label for="event-select">Pilih acara</label>
-    <select id="event-select" bind:value={selectedEventId}>
-      <option value="">Pilih acara untuk menampilkan QR Code</option>
-      {#each events as event (event.id)}
-        <option value={String(event.id)}>{event.title}</option>
-      {/each}
-    </select>
-    <p>Pilih acara yang sedang membuka sesi absensi.</p>
-  </section>
-
   {#if selectedEvent}
+    <div class="back-row"><button type="button" class="back" onclick={() => (selectedEventId = '')}>← Semua acara</button></div>
     <section class:fullscreen={showFullscreen} class="qr-panel">
       {#if showFullscreen}
         <button class="close-fullscreen" onclick={toggleFullscreen}>
@@ -186,11 +177,24 @@
         ⛶ {showFullscreen ? 'Keluar layar penuh' : 'Tampilkan layar penuh'}
       </button>
     </section>
+  {:else if events.length}
+    <div class="event-grid">
+      {#each events as event (event.id)}
+        <EventCard
+          title={event.title}
+          startAt={event.startAt}
+          location={event.location}
+          registered={event.registered}
+          present={event.present}
+          attendance
+          onclick={() => (selectedEventId = String(event.id))}
+        />
+      {/each}
+    </div>
   {:else}
     <section class="panel empty-state">
       <div class="empty-icon"><Icon name="qr" size={25}/></div>
-      <h2>Belum ada acara dipilih</h2>
-      <p>Pilih acara di atas untuk melihat QR Code dan ringkasan kehadiran.</p>
+      <h2>Belum ada acara</h2>
     </section>
   {/if}
 
@@ -238,10 +242,11 @@
   .heading > div > p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6}
 
   .panel { margin-bottom: 17px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2)}
-  .event-selector { display: grid; gap: 10px; padding: 19px}
-  .event-selector label { font-size: 12px; font-weight: 650}
-  .event-selector select { width: 100%; padding: 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 12px}
-  .event-selector p { margin: 0; color: var(--muted); font-size: 10px}
+
+  .event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 17px}
+  .back-row { margin-bottom: 14px}
+  .back { padding: 8px 13px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--text-2); font-size: 13px; cursor: pointer}
+  .back:hover { border-color: var(--accent); color: var(--accent-text)}
 
   .qr-panel { display: flex; align-items: center; flex-direction: column; padding: 28px; text-align: center}
   .event-info h2 { margin: 12px 0 8px; font-size: 22px}
@@ -269,7 +274,6 @@
   .empty-state { display: flex; align-items: center; flex-direction: column; padding: 50px 20px; text-align: center}
   .empty-icon { margin-bottom: 12px; color: var(--muted); font-size: 45px}
   .empty-state h2 { margin: 0 0 8px; font-size: 15px}
-  .empty-state p { max-width: 370px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6}
 
   .instructions { padding: 21px}
   .instructions h2 { margin: 0 0 22px; font-size: 15px}
@@ -284,6 +288,8 @@
   .fullscreen .qr-placeholder { width: min(70vw, 400px); min-height: 300px}
   .fullscreen .qr-box img { width: min(70vw, 60vh, 480px)}
   .close-fullscreen { align-self: flex-end; margin-bottom: 20px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-3); color: var(--text); cursor: pointer}
+
+  @media (max-width: 700px) { .event-grid { grid-template-columns: 1fr} }
 
   @media (max-width: 600px) {
     .qr-panel { padding: 20px 14px}

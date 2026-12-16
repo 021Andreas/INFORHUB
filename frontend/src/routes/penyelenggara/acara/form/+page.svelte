@@ -162,16 +162,11 @@
 </svelte:head>
 
 <section class="form-page">
-  <div class="breadcrumb">
-    <a href="/penyelenggara">Dashboard</a> /
-    <a href="/penyelenggara/acara">Kelola Acara</a> /
-    {isEditing ? 'Edit Acara' : 'Tambah Acara'}
-  </div>
-
-  <div class="heading">
+  <div class="top">
     <div>
-      <h1>{isEditing ? 'Edit Acara' : 'Buat Acara Baru'}</h1>
-      <p>Lengkapi informasi yang akan ditampilkan kepada peserta INFORHUB.</p>
+      <a href="/penyelenggara">Dashboard</a> /
+      <a href="/penyelenggara/acara">Kelola Acara</a> /
+      {isEditing ? 'Edit Acara' : 'Buat Acara'}
     </div>
     <a href="/penyelenggara/acara" class="back-button">← Kembali</a>
   </div>
@@ -181,180 +176,188 @@
   {/if}
 
   <form onsubmit={(event) => { event.preventDefault(); saveEvent(); }}>
-    <div class="form-layout">
-      <div class="main-column">
-        <section class="panel">
-          <div class="section-heading">
-            <span class="section-number">01</span>
-            <div>
-              <h2>Informasi Acara</h2>
-              <p>Informasi utama yang akan dilihat calon peserta.</p>
-            </div>
-          </div>
+    <input class="title" bind:value={title} maxlength="200" required placeholder="Judul acara" aria-label="Judul acara" />
 
-          <label class="field">
-            <span>Judul Acara <b>*</b></span>
-            <input bind:value={title} maxlength="200" required placeholder="Contoh: Seminar Teknologi Digital" />
-          </label>
+    <div class="sec">
+      <div><h2>Poster</h2></div>
+      <div>
+        <button type="button" class="poster" onclick={() => posterInput.click()} aria-label="Pilih gambar poster">
+          {#if posterUrl}
+            <img src={posterUrl} alt="Pratinjau poster acara" />
+          {:else}
+            <span class="ph">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <strong>Unggah poster</strong>
+            </span>
+          {/if}
+        </button>
 
-          <label class="field">
-            <span>Deskripsi Acara <b>*</b></span>
-            <textarea bind:value={description} rows="7" required placeholder="Jelaskan tujuan, agenda, dan informasi penting acara..."></textarea>
-          </label>
+        <input
+          bind:this={posterInput}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          class="hidden-input"
+          onchange={handlePoster}
+        />
 
-          <label class="field">
-            <span>Lokasi Acara <b>*</b></span>
-            <input bind:value={location} maxlength="255" required placeholder="Alamat lokasi atau tautan acara online" />
-          </label>
-        </section>
-
-        <section class="panel">
-          <div class="section-heading">
-            <span class="section-number">02</span>
-            <div>
-              <h2>Jadwal dan Kuota</h2>
-              <p>Atur periode pendaftaran dan kapasitas peserta.</p>
-            </div>
-          </div>
-
-          <label class="field">
-            <span>Mulai Acara <b>*</b></span>
-            <input type="datetime-local" bind:value={startAt} required />
-          </label>
-
-          <label class="field">
-            <span>Selesai Acara <b>*</b></span>
-            <input type="datetime-local" bind:value={endAt} required />
-          </label>
-
-          <label class="field">
-            <span>Batas Pendaftaran <b>*</b></span>
-            <input type="datetime-local" bind:value={deadline} required />
-          </label>
-
-          <label class="field">
-            <span>Kuota Peserta <b>*</b></span>
-            <input type="number" bind:value={quota} min="1" step="1" required />
-            <small>Jumlah peserta maksimum yang dapat mendaftar.</small>
-          </label>
-        </section>
-      </div>
-
-      <div class="side-column">
-        <section class="panel">
-          <div class="section-heading">
-            <span class="section-number">03</span>
-            <div>
-              <h2>Poster Acara</h2>
-              <p>Gunakan gambar promosi yang jelas.</p>
-            </div>
-          </div>
-
+        {#if posterUrl}
           <button
             type="button"
-            class="poster-preview"
-            onclick={() => posterInput.click()}
-            aria-label="Pilih gambar poster"
+            class="remove-poster"
+            onclick={() => {
+              if (posterUrl.startsWith('blob:')) URL.revokeObjectURL(posterUrl);
+              posterUrl = '';
+              posterFile = null;
+              if (posterInput) posterInput.value = '';
+            }}
           >
-            {#if posterUrl}
-              <img src={posterUrl} alt="Pratinjau poster acara" />
-            {:else}
-              <span class="upload-icon">↑</span>
-              <strong>Unggah poster</strong>
-              <small>Klik untuk memilih gambar</small>
-              <small>PNG, JPG, WEBP · Maks. 2 MB</small>
-            {/if}
+            Hapus poster
           </button>
+        {/if}
+      </div>
+    </div>
 
-          <input
-            bind:this={posterInput}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            class="hidden-input"
-            onchange={handlePoster}
-          />
+    <div class="sec">
+      <div><h2>Detail</h2></div>
+      <div>
+        <label class="f">
+          <span>Deskripsi <b>*</b></span>
+          <textarea bind:value={description} required placeholder="Deskripsi"></textarea>
+        </label>
+        <label class="f">
+          <span>Lokasi <b>*</b></span>
+          <input bind:value={location} maxlength="255" required placeholder="Lokasi atau tautan" />
+        </label>
+      </div>
+    </div>
 
-          {#if posterUrl}
-            <button
-              type="button"
-              class="remove-poster"
-              onclick={() => {
-                if (posterUrl.startsWith('blob:')) URL.revokeObjectURL(posterUrl);
-                posterUrl = '';
-                posterFile = null;
-                if (posterInput) posterInput.value = '';
-              }}
-            >
-              Hapus poster
-            </button>
-          {/if}
-        </section>
+    <div class="sec">
+      <div><h2>Waktu</h2></div>
+      <div class="tl">
+        <label class="f dl">
+          <i class="bd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>
+          <span>Pendaftaran ditutup <b>*</b></span>
+          <span class="dt">
+            <input type="datetime-local" bind:value={deadline} required onclick={(e) => { try { e.currentTarget.showPicker(); } catch {} }} />
+            <svg class="ci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          </span>
+        </label>
+        <label class="f ">
+          <i class="bd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg></i>
+          <span>Mulai <b>*</b></span>
+          <span class="dt">
+            <input type="datetime-local" bind:value={startAt} required onclick={(e) => { try { e.currentTarget.showPicker(); } catch {} }} />
+            <svg class="ci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          </span>
+        </label>
+        <label class="f ">
+          <i class="bd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg></i>
+          <span>Selesai <b>*</b></span>
+          <span class="dt">
+            <input type="datetime-local" bind:value={endAt} required onclick={(e) => { try { e.currentTarget.showPicker(); } catch {} }} />
+            <svg class="ci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          </span>
+        </label>
+      </div>
+    </div>
 
-        <section class="panel">
-          <div class="section-heading">
-            <span class="section-number">04</span>
-            <div>
-              <h2>Publikasi</h2>
-              <p>Atur status acara.</p>
-            </div>
-          </div>
-
-          <label class="field">
-            <span>Status Acara</span>
-            <select bind:value={status}>
-              <option value="draft">Draft</option>
-              <option value="pending">Ajukan untuk persetujuan</option>
-              {#if currentStatus === 'published'}<option value="published" disabled>Sudah dipublikasikan</option>{/if}
-            </select>
-            <small>Acara yang diajukan akan menunggu pemeriksaan administrator sebelum dipublikasikan.</small>
-          </label>
-        </section>
-
-        <div class="form-actions">
-          <a href="/penyelenggara/acara" class="cancel-button">Batal</a>
-          <button type="submit" class="save-button" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</button>
+    <div class="sec">
+      <div><h2>Kuota</h2></div>
+      <div>
+        <div class="stepper">
+          <button type="button" aria-label="Kurangi" onclick={() => (quota = Math.max(1, (Number(quota) || 1) - 1))}>−</button>
+          <input type="number" bind:value={quota} min="1" step="1" required aria-label="Kuota" />
+          <button type="button" aria-label="Tambah" onclick={() => (quota = (Number(quota) || 0) + 1)}>+</button>
         </div>
       </div>
+    </div>
+
+    <div class="sec">
+      <div><h2>Publikasi</h2></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" bind:group={status} value="draft" /><strong>Simpan sebagai draft</strong></label>
+        <label class="opt"><input type="radio" bind:group={status} value="pending" /><strong>Ajukan persetujuan</strong></label>
+        {#if currentStatus === 'published'}
+          <label class="opt"><input type="radio" bind:group={status} value="published" disabled /><strong>Sudah dipublikasikan</strong></label>
+        {/if}
+      </div>
+    </div>
+
+    <div class="bar">
+      <a href="/penyelenggara/acara" class="cancel-button">Batal</a>
+      <button type="submit" class="save-button" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan'}</button>
     </div>
   </form>
 </section>
 
 <style>
-  .form-page { max-width: 1300px; margin: auto; color: var(--text)}
-  .breadcrumb { margin-bottom: 13px; color: var(--muted); font-size: 11px}
-  .breadcrumb a { color: var(--accent-text); text-decoration: none}
-  .heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 22px}
-  h1 { margin: 0 0 6px; font-size: 26px}
-  .heading p, .section-heading p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5}
-  .back-button, .cancel-button { padding: 10px 13px; border: 1px solid var(--border-strong); border-radius: 8px; color: var(--text-2); text-decoration: none; font-size: 11px}
-  .notice { margin-bottom: 18px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-3); color: var(--accent-text); font-size: 12px; line-height: 1.5}
-  .form-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr); align-items: start; gap: 18px}
-  .main-column, .side-column { display: grid; gap: 18px}
-  .panel { min-width: 0; padding: 21px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2)}
-  .section-heading { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 22px}
-  .section-number { display: grid; place-items: center; flex-shrink: 0; width: 35px; height: 35px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-text); font-size: 11px; font-weight: 700}
-  .section-heading h2 { margin: 1px 0 5px; font-size: 14px}
-  .field { display: grid; gap: 8px; margin-bottom: 19px}
-  .field:last-child { margin-bottom: 0}
-  .field > span { color: var(--text-2); font-size: 11px; font-weight: 600}
-  .field b { color: var(--err-text)}
-  .field input, .field textarea, .field select { width: 100%; min-width: 0; padding: 12px; border: 1px solid var(--border-strong); border-radius: 8px; outline: none; background: var(--surface); color: var(--text); font: inherit; font-size: 12px}
-  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px #398cff20}
-  .field textarea { resize: vertical; line-height: 1.6}
-  .field input::placeholder, .field textarea::placeholder { color: var(--muted)}
-  .field input[type="datetime-local"] { color-scheme: dark}
-  .field small { color: var(--muted); font-size: 10px; line-height: 1.5}
-  .poster-preview { width: 100%; min-height: 210px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 15px; border: 1px dashed var(--border-strong); border-radius: 9px; background: var(--surface); color: var(--text); cursor: pointer}
-  .poster-preview:hover { border-color: var(--accent); background: var(--surface-3)}
-  .poster-preview img { width: 100%; max-height: 300px; object-fit: contain; border-radius: 6px}
-  .poster-preview strong { font-size: 12px}
-  .poster-preview small { color: var(--muted); font-size: 10px}
-  .upload-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); font-size: 25px}
-  .hidden-input { display: none}
-  .remove-poster { margin-top: 10px; padding: 7px 0; border: 0; background: transparent; color: var(--err-text); font-size: 11px; cursor: pointer}
-  .form-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px}
-  .save-button { padding: 12px 16px; border: 0; border-radius: 8px; background: var(--accent); color: white; font-size: 11px; font-weight: 650; cursor: pointer}
-  .save-button:hover { background: var(--accent)}
-  @media (max-width: 800px) { .form-layout { grid-template-columns: 1fr} }
-  @media (max-width: 520px) { .heading { align-items: flex-start; flex-direction: column} .panel { padding: 15px} }
+  .form-page { max-width: 860px; margin: 0 auto; color: var(--text); font-size: 14px; line-height: 1.55 }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 28px; color: var(--muted); font-size: 13px }
+  .top a { color: var(--accent-text) }
+  .back-button { padding: 8px 13px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--text-2) !important; text-decoration: none; font-size: 13px }
+  .back-button:hover { border-color: var(--accent); color: var(--accent-text) !important }
+  .notice { margin-bottom: 18px; padding: 12px 14px; border: 1px solid var(--err-text); border-radius: 10px; background: var(--err-bg); color: var(--err-text); font-size: 13px }
+
+  .title { width: 100%; padding: 4px 0 12px; border: 0; border-bottom: 2px solid var(--border-strong); border-radius: 0; background: transparent; color: var(--text); font: 700 32px/1.2 inherit; letter-spacing: -.025em; outline: none; transition: border-color .2s }
+  .title::placeholder { color: var(--border-strong) }
+  .title:focus { border-color: var(--accent) }
+
+  .sec { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px; padding: 30px 0; border-top: 1px solid var(--border) }
+  .sec:first-of-type { margin-top: 26px }
+  .sec h2 { margin: 0; font-size: 15px }
+
+  .f { display: grid; gap: 6px; margin-bottom: 18px }
+  .f:last-child { margin-bottom: 0 }
+  .f > span { color: var(--text-2); font-size: 12px; font-weight: 600 }
+  .f b { color: var(--err-text) }
+  input:not([type='radio']):not([type='file']), textarea { width: 100%; padding: 11px 13px; border: 1px solid transparent; border-radius: 10px; background: var(--surface-3); color: var(--text); font: inherit; outline: none; transition: .15s }
+  input:not([type='radio']):not([type='file']):hover, textarea:hover { border-color: var(--border-strong) }
+  input:not([type='radio']):not([type='file']):focus, textarea:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent) }
+  input::placeholder, textarea::placeholder { color: var(--muted) }
+  textarea { resize: vertical; min-height: 150px; line-height: 1.65 }
+
+  .poster { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 7; padding: 0; border: 1.5px dashed var(--border-strong); border-radius: 14px; background: linear-gradient(145deg, var(--accent-soft), var(--surface-3)); color: var(--accent-text); cursor: pointer; font: inherit; overflow: hidden }
+  .poster:hover { border-color: var(--accent) }
+  .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+  .poster .ph { display: grid; gap: 6px; justify-items: center }
+  .poster svg { width: 34px; height: 34px }
+  .poster strong { color: var(--text); font-size: 14px }
+  .hidden-input { display: none }
+  .remove-poster { margin-top: 10px; padding: 0; border: 0; background: none; color: var(--err-text); font: inherit; font-size: 13px; cursor: pointer }
+
+  .tl { position: relative; display: grid; gap: 16px }
+  .tl::before { content: ''; position: absolute; left: 15px; top: 44px; bottom: 44px; width: 2px; background: linear-gradient(var(--accent), var(--border-strong)) }
+  .tl > .f { position: relative; margin: 0; padding-left: 46px }
+  .bd { position: absolute; left: 0; top: 22px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; box-shadow: 0 0 0 4px var(--bg) }
+  .bd svg { width: 15px; height: 15px }
+  .f.dl .bd { background: var(--surface-3); color: var(--text-2); border: 1px solid var(--border-strong) }
+  .dt { position: relative; display: block }
+  .dt input { padding-right: 44px; font-weight: 500; cursor: pointer }
+  .dt input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+  .ci { position: absolute; right: 13px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--accent-text); pointer-events: none }
+
+  .stepper { display: inline-flex; align-items: center; border: 1px solid transparent; border-radius: 10px; background: var(--surface-3); transition: .15s }
+  .stepper:hover { border-color: var(--border-strong) }
+  .stepper:focus-within { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent) }
+  .stepper button { width: 42px; height: 42px; border: 0; border-radius: 9px; background: transparent; color: var(--accent-text); font-size: 18px; cursor: pointer }
+  .stepper button:hover { background: var(--accent-soft) }
+  .stepper input { width: 72px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; text-align: center; font-weight: 600; -moz-appearance: textfield; appearance: textfield }
+  .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none }
+
+  .opts { display: grid; gap: 8px }
+  .opt { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 12px; cursor: pointer; transition: .15s }
+  .opt:hover { border-color: var(--accent) }
+  .opt input { margin: 0; accent-color: var(--accent) }
+  .opt strong { font-size: 14px }
+  .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft) }
+  .opt:has(input:disabled) { opacity: .6; cursor: default }
+
+  .bar { position: sticky; bottom: 0; z-index: 10; display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 8px; padding: 12px 0; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px) }
+  .cancel-button { padding: 10px 16px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--text-2); text-decoration: none; font-size: 14px }
+  .cancel-button:hover { border-color: var(--accent); color: var(--accent-text) }
+  .save-button { padding: 11px 24px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer }
+  .save-button:hover { filter: brightness(1.08) }
+  .save-button:disabled { opacity: .6; cursor: default }
+
+  @media (max-width: 640px) { .sec { grid-template-columns: 1fr; gap: 14px } .title { font-size: 26px } }
 </style>

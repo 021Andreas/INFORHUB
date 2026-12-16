@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import Icon from '#lib/components/Icon.svelte';
+  import EventCard from '#lib/components/EventCard.svelte';
   import { api, apiUpload } from '#lib/api.js';
 
   type ElementKind = 'text' | 'placeholder' | 'shape' | 'image' | 'qr';
@@ -465,11 +466,7 @@
   {#if events.length}
     <div class="event-grid">
       {#each events as event (event.id)}
-        <a class="event-card" href={`/penyelenggara/sertifikat/template?eventId=${event.id}`}>
-          <span class="event-icon"><Icon name="calendar" size={21}/></span>
-          <span class="event-copy"><strong>{event.title}</strong><small>{event.startAt ? new Date(event.startAt).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : 'Jadwal belum tersedia'}</small></span>
-          <span class="event-action">Buat / kelola template <Icon name="arrow-up-right" size={15}/></span>
-        </a>
+        <EventCard title={event.title} startAt={event.startAt} status={event.status} action="Buat / kelola template" href={`/penyelenggara/sertifikat/template?eventId=${event.id}`} />
       {/each}
     </div>
   {:else}
@@ -488,10 +485,10 @@
   .event-picker{max-width:1250px;margin:0 auto;color:var(--text)}
   .picker-heading{margin:20px 0 22px}.picker-heading h1{margin:7px 0;font-size:27px}.picker-heading p{margin:0;color:var(--muted);font-size:12px}
   .event-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-  .event-card{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:17px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text);text-decoration:none}
-  .event-card:hover{border-color:var(--accent)}.event-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--accent-soft);color:var(--accent-text)}
-  .event-copy{display:grid;align-content:center;gap:5px}.event-copy strong{font-size:13px}.event-copy small{font-size:10px;color:var(--muted)}
-  .event-action{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding-top:11px;border-top:1px solid var(--border);font-size:10px;color:var(--accent-text);font-weight:700}
+  
+  
+  
+  
   .picker-empty{display:grid;justify-items:center;gap:9px;min-height:230px;padding:30px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--muted);text-align:center;font-size:12px}.picker-empty strong{color:var(--text);font-size:14px}.picker-empty p{margin:0;line-height:1.6}.picker-empty a{padding:9px 13px;border-radius:7px;background:var(--accent);color:white;text-decoration:none}
   @media(max-width:700px){.event-grid{grid-template-columns:1fr}}
 
