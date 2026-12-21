@@ -1,4 +1,3 @@
-
 <script lang="ts">
   import FilterChips from '#lib/components/FilterChips.svelte';
   import { goto } from '$app/navigation';
@@ -35,33 +34,23 @@
       actionError = e instanceof Error ? e.message : 'Gagal memuat acara.';
     }
   });
-let search = $state('');
-let statusFilter = $state('all');
+  let search = $state('');
+  let statusFilter = $state('all');
+  const statusLabels: [string, string][] = [['draft', 'Draft'], ['published', 'Dipublikasikan'], ['pending', 'Menunggu persetujuan'], ['rejected', 'Ditolak'], ['completed', 'Selesai']];
+  const labelOf = Object.fromEntries(statusLabels);
+  let statusOptions = $derived([{ value: 'all', label: 'Semua', count: events.length }, ...statusLabels.map(([value, label]) => ({ value, label, count: events.filter((e) => e.status === value).length }))]);
+  let filteredEvents = $derived(
+    events.filter((event) => {
+      const matchesSearch =
+        event.title.toLowerCase().includes(search.toLowerCase()) ||
+        event.location.toLowerCase().includes(search.toLowerCase());
 
-const statusOptionsLabels: [string, string][] = [
-  ['draft', 'Draft'],
-  ['published', 'Dipublikasikan'],
-  ['pending', 'Menunggu persetujuan'],
-  ['rejected', 'Ditolak'],
-  ['completed', 'Selesai']
-];
+      const matchesStatus =
+        statusFilter === 'all' || event.status === statusFilter;
 
-const statusLabels: Record<EventStatus, string> = {
-  draft: 'Draft',
-  pending: 'Menunggu persetujuan',
-  published: 'Dipublikasikan',
-  rejected: 'Ditolak',
-  completed: 'Selesai'
-};
-
-let statusOptions = $derived([
-  { value: 'all', label: 'Semua', count: events.length },
-  ...statusOptionsLabels.map(([value, label]) => ({
-    value,
-    label,
-    count: events.filter((e) => e.status === value).length
-  }))
-]);
+      return matchesSearch && matchesStatus;
+    })
+  );
 
   function formatDate(value: string) {
     return new Intl.DateTimeFormat('id-ID', {
@@ -209,7 +198,7 @@ let statusOptions = $derived([
                 <td>{event.registered} / {event.quota}</td>
                 <td>
                   <span class="status {event.status}">
-                    {statusLabels[event.status]}
+                    {labelOf[event.status]}
                   </span>
                 </td>
                 <td>
