@@ -68,6 +68,7 @@
     profileOpen = false;
     mobileOpen = false;
   }
+  export const ssr = false;
 </script>
 
 <svelte:head>

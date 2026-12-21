@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">INFORHUB</string>
+    <string name="title_activity_main">INFORHUB</string>
+    <string name="package_name">id.ac.inforhub</string>
+    <string name="custom_url_scheme">id.ac.inforhub</string>
+</resources>

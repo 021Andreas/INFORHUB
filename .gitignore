@@ -25,3 +25,9 @@ mobile/build/
 .idea/
 Thumbs.db
 .DS_Store
+
+mobile/node_modules/
+mobile/android/app/build/
+mobile/android/.gradle/
+mobile/android/local.properties
+frontend/build/

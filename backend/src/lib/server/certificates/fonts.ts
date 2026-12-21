@@ -1,9 +1,17 @@
 import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import path from "node:path";
+import { read } from "$app/server";
 import { env } from "$env/dynamic/private";
 import fontkit from "@pdf-lib/fontkit";
 import type { PDFDocument, PDFFont } from "pdf-lib";
+import SansUrl from "dejavu-fonts-ttf/ttf/DejaVuSans.ttf?url";
+import SansBoldUrl from "dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf?url";
+import SansObliqueUrl from "dejavu-fonts-ttf/ttf/DejaVuSans-Oblique.ttf?url";
+import SansBoldObliqueUrl from "dejavu-fonts-ttf/ttf/DejaVuSans-BoldOblique.ttf?url";
+import SerifUrl from "dejavu-fonts-ttf/ttf/DejaVuSerif.ttf?url";
+import SerifBoldUrl from "dejavu-fonts-ttf/ttf/DejaVuSerif-Bold.ttf?url";
+import SerifItalicUrl from "dejavu-fonts-ttf/ttf/DejaVuSerif-Italic.ttf?url";
+import SerifBoldItalicUrl from "dejavu-fonts-ttf/ttf/DejaVuSerif-BoldItalic.ttf?url";
 
 /*
  * Font Unicode (DejaVu, lisensi bebas) agar nama dengan huruf Latin-diperluas, Yunani, atau Sirilik
@@ -21,17 +29,25 @@ const FILES: Record<FontFamily, Record<string, string>> = {
   serif: { r: "DejaVuSerif.ttf", b: "DejaVuSerif-Bold.ttf", i: "DejaVuSerif-Italic.ttf", bi: "DejaVuSerif-BoldItalic.ttf" },
 };
 
-const require = createRequire(import.meta.url);
-function fontDir() {
-  if (env.CERT_FONT_DIR) return path.resolve(env.CERT_FONT_DIR);
-  return path.join(path.dirname(require.resolve("dejavu-fonts-ttf/package.json")), "ttf");
-}
+// Diimpor sebagai aset agar ikut ter-bundle saat deploy (mis. Vercel).
+const BUNDLED: Record<string, string> = {
+  "DejaVuSans.ttf": SansUrl,
+  "DejaVuSans-Bold.ttf": SansBoldUrl,
+  "DejaVuSans-Oblique.ttf": SansObliqueUrl,
+  "DejaVuSans-BoldOblique.ttf": SansBoldObliqueUrl,
+  "DejaVuSerif.ttf": SerifUrl,
+  "DejaVuSerif-Bold.ttf": SerifBoldUrl,
+  "DejaVuSerif-Italic.ttf": SerifItalicUrl,
+  "DejaVuSerif-BoldItalic.ttf": SerifBoldItalicUrl,
+};
 
 const bytesCache = new Map<string, Promise<Uint8Array>>();
 const loadBytes = (file: string) => {
   let p = bytesCache.get(file);
   if (!p) {
-    p = readFile(path.join(fontDir(), file));
+    p = env.CERT_FONT_DIR
+      ? readFile(path.join(path.resolve(env.CERT_FONT_DIR), file))
+      : read(BUNDLED[file]).arrayBuffer().then((b) => new Uint8Array(b));
     bytesCache.set(file, p);
     p.catch(() => bytesCache.delete(file)); // jangan menyimpan kegagalan
   }
