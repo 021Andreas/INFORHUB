@@ -19,6 +19,8 @@ export default defineConfig({
   out: "./drizzle",
   dialect: "mysql",
   dbCredentials: {
-    url: `mysql://${auth}@${host}:${port}/${database}`,
+    url:
+      `mysql://${auth}@${host}:${port}/${database}` +
+      (process.env.DB_SSL === "true" ? `?ssl=${encodeURIComponent('{"rejectUnauthorized":true}')}` : ""),
   },
 });

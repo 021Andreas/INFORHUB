@@ -10,6 +10,8 @@ const pool = mysql.createPool({
   user: env.DB_USER,
   password: env.DB_PASSWORD ?? "",
   database: env.DB_NAME,
+  // Database online (mis. TiDB Cloud) mewajibkan koneksi TLS: isi DB_SSL=true
+  ssl: env.DB_SSL === "true" ? { minVersion: "TLSv1.2", rejectUnauthorized: true } : undefined,
   waitForConnections: true,
   connectionLimit: 10,
 });
