@@ -139,7 +139,7 @@
       {/if}
 
       <div class="event-info">
-        <span class="event-badge">SESI ABSENSI</span>
+        <span class="event-badge">Sesi absensi</span>
         <h2>{selectedEvent.title}</h2>
         <p>{selectedEvent.location}</p>
         <p>{formatDate(selectedEvent.startAt)}</p>
@@ -203,28 +203,28 @@
 
     <div class="steps">
       <div class="step">
-        <span>01</span>
+        <span>1</span>
         <div>
           <strong>Pilih acara</strong>
           <p>Admin memilih acara yang akan melakukan check-in.</p>
         </div>
       </div>
       <div class="step">
-        <span>02</span>
+        <span>2</span>
         <div>
           <strong>Tampilkan QR Code</strong>
           <p>QR Code ditampilkan di layar admin atau proyektor.</p>
         </div>
       </div>
       <div class="step">
-        <span>03</span>
+        <span>3</span>
         <div>
           <strong>Peserta melakukan scan</strong>
           <p>Peserta membuka halaman absensi di akun mereka dan memindai QR Code.</p>
         </div>
       </div>
       <div class="step">
-        <span>04</span>
+        <span>4</span>
         <div>
           <strong>Pantau kehadiran</strong>
           <p>Jumlah peserta hadir diperbarui setelah server memvalidasi check-in.</p>
@@ -235,66 +235,71 @@
 </section>
 
 <style>
-  .page { max-width: 1200px; margin: auto; color: var(--text)}
-  .heading { margin-bottom: 22px}
-  .breadcrumb { margin-bottom: 9px; color: var(--muted); font-size: 11px}
-  h1 { margin: 0 0 7px; font-size: 27px}
-  .heading > div > p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6}
+.page { max-width: 1200px; margin: auto; color: var(--text) }
+.heading { margin-bottom: 20px }
+.breadcrumb { margin-bottom: 6px; color: var(--muted); font-size: 12px }
+h1 { margin: 0 0 4px; font-size: 22px; line-height: 1.25; letter-spacing: -.02em; font-weight: 600 }
+.heading > div > p { margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.5; max-width: 64ch }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 
-  .panel { margin-bottom: 17px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2)}
+.panel { margin-bottom: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface) }
+.event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px }
+.back-row { margin-bottom: 12px }
+.back { padding: 7px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer }
+.back:hover { background: var(--surface-2) }
 
-  .event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 17px}
-  .back-row { margin-bottom: 14px}
-  .back { padding: 8px 13px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--text-2); font-size: 13px; cursor: pointer}
-  .back:hover { border-color: var(--accent); color: var(--accent-text)}
+.qr-panel { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); column-gap: 28px; row-gap: 16px; align-content: start; padding: 20px; text-align: left }
+.qr-panel > .qr-box, .qr-panel > .qr-placeholder { grid-column: 1; grid-row: 1 / span 3 }
+.qr-panel > .event-info { grid-column: 2; grid-row: 1 }
+.qr-panel > .attendance-stats { grid-column: 2; grid-row: 2 }
+.qr-panel > .primary-button { grid-column: 2; grid-row: 3; justify-self: start; align-self: start }
+.event-info h2 { margin: 10px 0 6px; font-size: 18px; font-weight: 600; letter-spacing: -.01em }
+.event-info p { margin: 2px 0; color: var(--muted); font-size: 13px }
+.event-badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 99px; background: var(--ok-bg); color: var(--ok-text); font-size: 12px; font-weight: 500 }
+.event-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor }
 
-  .qr-panel { display: flex; align-items: center; flex-direction: column; padding: 28px; text-align: center}
-  .event-info h2 { margin: 12px 0 8px; font-size: 22px}
-  .event-info p { margin: 5px 0; color: var(--muted); font-size: 12px}
-  .event-badge { display: inline-block; padding: 6px 10px; border-radius: 20px; background: var(--accent-soft); color: var(--accent-text); font-size: 10px; font-weight: 700; letter-spacing: 1px}
+.qr-placeholder { display: flex; align-items: center; flex-direction: column; justify-content: center; width: 100%; min-height: 270px; gap: 10px; padding: 22px; border: 1px dashed var(--border-strong); border-radius: 10px; background: var(--surface-2); text-align: center }
+.qr-icon { color: var(--muted) }
+.qr-placeholder strong { font-size: 13px; font-weight: 500 }
+.qr-placeholder p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6 }
 
-  .qr-placeholder { display: flex; align-items: center; flex-direction: column; justify-content: center; width: min(100%, 300px); min-height: 270px; gap: 12px; margin: 25px 0; padding: 22px; border: 1px dashed var(--border-strong); border-radius: 12px; background: var(--surface)}
-  .qr-icon { color: var(--accent-text); font-size: 55px}
-  .qr-placeholder strong { font-size: 13px}
-  .qr-placeholder p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6}
+.qr-box { display: flex; align-items: center; flex-direction: column; gap: 10px; margin: 0 }
+.qr-box img { display: block; width: 100%; max-width: 340px; aspect-ratio: 1; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; image-rendering: pixelated }
+.qr-timer { margin: 0; color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums }
 
-  .qr-box { display: flex; align-items: center; flex-direction: column; gap: 10px; margin: 25px 0}
-  .qr-box img { display: block; width: min(100%, 300px); aspect-ratio: 1; padding: 10px; border-radius: 12px; background: var(--surface); image-rendering: pixelated}
-  .qr-timer { margin: 0; color: var(--muted); font-size: 11px}
+.attendance-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; width: 100%; margin: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--border); overflow: hidden }
+.attendance-stats div { display: grid; gap: 4px; padding: 14px 16px; background: var(--surface) }
+.attendance-stats span { color: var(--text-2); font-size: 12px }
+.attendance-stats strong { font-size: 24px; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums }
 
-  .attendance-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; max-width: 600px; margin-bottom: 22px; border: 1px solid var(--border); border-radius: 10px}
-  .attendance-stats div { display: grid; gap: 8px; padding: 17px 8px}
-  .attendance-stats div + div { border-left: 1px solid var(--border)}
-  .attendance-stats span { color: var(--muted); font-size: 10px}
-  .attendance-stats strong { font-size: 24px}
+.primary-button { padding: 8px 14px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 500; cursor: pointer }
+.primary-button:hover { filter: brightness(1.08) }
 
-  .primary-button { padding: 12px 18px; border: 0; border-radius: 8px; background: var(--accent); color: white; font-size: 12px; font-weight: 650; cursor: pointer}
-  .primary-button:hover { background: var(--accent)}
+.empty-state { display: flex; align-items: center; flex-direction: column; padding: 48px 20px; text-align: center }
+.empty-icon { margin-bottom: 10px; color: var(--muted) }
+.empty-state h2 { margin: 0; font-size: 14px; font-weight: 500 }
 
-  .empty-state { display: flex; align-items: center; flex-direction: column; padding: 50px 20px; text-align: center}
-  .empty-icon { margin-bottom: 12px; color: var(--muted); font-size: 45px}
-  .empty-state h2 { margin: 0 0 8px; font-size: 15px}
+.instructions { padding: 0; overflow: hidden }
+.instructions h2 { margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600 }
+.steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--border) }
+.step { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: var(--surface) }
+.step > span { flex-shrink: 0; width: 22px; padding-top: 1px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums }
+.step strong { font-size: 13px; font-weight: 500 }
+.step p { margin: 2px 0 0; color: var(--text-2); font-size: 12px; line-height: 1.6 }
 
-  .instructions { padding: 21px}
-  .instructions h2 { margin: 0 0 22px; font-size: 15px}
-  .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px}
-  .step { display: flex; align-items: flex-start; gap: 12px}
-  .step > span { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-text); font-size: 11px; font-weight: 700}
-  .step strong { font-size: 12px}
-  .step p { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6}
+.fullscreen { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; flex-direction: column; justify-content: center; overflow-y: auto; margin: 0; border: 0; border-radius: 0; background: var(--bg); text-align: center }
+.fullscreen .event-info h2 { font-size: clamp(24px, 4vw, 40px) }
+.fullscreen .qr-placeholder { width: min(70vw, 400px); min-height: 300px; margin: 25px 0 }
+.fullscreen .qr-box { margin: 25px 0 }
+.fullscreen .qr-box img { width: min(70vw, 60vh, 480px); max-width: none }
+.fullscreen .attendance-stats { max-width: 600px; margin-bottom: 22px }
+.close-fullscreen { align-self: flex-end; margin-bottom: 20px; padding: 8px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer }
 
-  .fullscreen { position: fixed; inset: 0; z-index: 200; display: flex; justify-content: center; overflow-y: auto; margin: 0; border: 0; border-radius: 0; background: var(--bg)}
-  .fullscreen .event-info h2 { font-size: clamp(24px, 4vw, 40px)}
-  .fullscreen .qr-placeholder { width: min(70vw, 400px); min-height: 300px}
-  .fullscreen .qr-box img { width: min(70vw, 60vh, 480px)}
-  .close-fullscreen { align-self: flex-end; margin-bottom: 20px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-3); color: var(--text); cursor: pointer}
-
-  @media (max-width: 700px) { .event-grid { grid-template-columns: 1fr} }
-
-  @media (max-width: 600px) {
-    .qr-panel { padding: 20px 14px}
-    .attendance-stats span { font-size: 9px}
-    .attendance-stats strong { font-size: 20px}
-    .steps { grid-template-columns: 1fr}
-  }
+@media (max-width: 760px) {
+  .event-grid { grid-template-columns: 1fr }
+  .qr-panel { grid-template-columns: minmax(0, 1fr) }
+  .qr-panel > .qr-box, .qr-panel > .qr-placeholder, .qr-panel > .event-info, .qr-panel > .attendance-stats, .qr-panel > .primary-button { grid-column: 1; grid-row: auto }
+  .qr-panel > .event-info { order: 1 } .qr-panel > .qr-box, .qr-panel > .qr-placeholder { order: 2 } .qr-panel > .attendance-stats { order: 3 } .qr-panel > .primary-button { order: 4; justify-self: stretch }
+  .steps { grid-template-columns: 1fr }
+}
 </style>

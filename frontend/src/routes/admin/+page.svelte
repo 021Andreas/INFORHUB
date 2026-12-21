@@ -47,7 +47,7 @@
 <svelte:head><title>Dashboard | INFORHUB Admin</title><meta name="description" content="Ringkasan data acara, peserta, absensi, dan sertifikat INFORHUB." /></svelte:head>
 
 <div class="dashboard">
-  <div class="page-heading"><div><p class="eyebrow">{role === 'admin' ? 'PANEL ADMINISTRATOR' : 'PANEL PENYELENGGARA'}</p><h1>Dashboard</h1><p class="subtitle">{role === 'admin' ? 'Pantau pengajuan acara, akun pengguna, dan pengaturan sertifikat platform.' : 'Pantau acara yang dikelola, pendaftaran, kehadiran, dan sertifikat peserta.'}</p></div><a class="refresh" href="/admin"><Icon name="chart" size={16}/> Muat ulang</a></div>
+  <div class="page-heading"><div><h1>Dashboard</h1><p class="subtitle">{role === 'admin' ? 'Pantau pengajuan acara, akun pengguna, dan pengaturan sertifikat platform.' : 'Pantau acara yang dikelola, pendaftaran, kehadiran, dan sertifikat peserta.'}</p></div><a class="refresh" href="/admin"><Icon name="chart" size={16}/> Muat ulang</a></div>
   {#if loadError}<div class="error-banner"><Icon name="info" size={18}/><span>{loadError}</span></div>{/if}
   <section class="stats-grid" aria-label="Statistik utama">
     <StatCard label="Total Acara" value={loading ? '—' : (stats ? count(stats.totalEvents) : '—')} note={`${(stats ? count(stats.publishedEvents) : '—')} acara dipublikasikan`} icon="calendar" tone="blue" />
@@ -58,29 +58,29 @@
 
   <section class="content-grid">
     <article class="panel wide-panel">
-      <div class="panel-heading"><div><p class="eyebrow">AKTIVITAS</p><h2>Acara terbaru</h2></div><a href="/admin/acara" class="view-all">Kelola acara <Icon name="arrow-up-right" size={16}/></a></div>
+      <div class="panel-heading"><div><h2>Acara terbaru</h2></div><a href="/admin/acara" class="view-all">Kelola acara <Icon name="arrow-up-right" size={16}/></a></div>
       {#if loading}<div class="loading-line"><span></span>Memuat data acara…</div>
       {:else if events.length === 0}<EmptyState icon="calendar" title="Belum ada acara" description="Acara dari database akan muncul di sini setelah tersedia." />
       {:else}<div class="table-wrap"><table><thead><tr><th>Nama acara</th><th>Jadwal</th><th>Status</th><th>Pendaftar</th></tr></thead><tbody>{#each events.slice(0,5) as event (event.id)}<tr><td><strong>{event.title}</strong><small>{event.location}</small></td><td>{dateLabel(event.startAt)}</td><td><span class={`status status-${event.status}`}>{eventStatus(event.status)}</span></td><td>{count(event.registered)} / {count(event.quota)}</td></tr>{/each}</tbody></table></div>{/if}
     </article>
     <article class="panel side-panel">
-      <div class="panel-heading"><div><p class="eyebrow">RINGKASAN</p><h2>Status acara</h2></div><Icon name="chart" size={19}/></div>
-      <div class="status-summary"><div><span class="status-dot blue"></span><span>Dipublikasikan</span><strong>{(stats ? count(stats.publishedEvents) : '—')}</strong></div><div><span class="status-dot amber"></span><span>Menunggu persetujuan</span><strong>{(stats ? count(stats.pendingEvents) : '—')}</strong></div><div><span class="status-dot slate"></span><span>Total acara</span><strong>{(stats ? count(stats.totalEvents) : '—')}</strong></div></div>
+      <div class="panel-heading"><div><h2>Status acara</h2></div><Icon name="chart" size={19}/></div>
+      <div class="status-summary"><div><span class="status-dot blue"></span><span>Dipublikasikan</span><strong>{(stats ? count(stats.publishedEvents) : '—')}</strong><span class="meter"><i style="width:{stats && stats.totalEvents ? Math.round(stats.publishedEvents / stats.totalEvents * 100) : 0}%"></i></span></div><div><span class="status-dot amber"></span><span>Menunggu persetujuan</span><strong>{(stats ? count(stats.pendingEvents) : '—')}</strong><span class="meter amber"><i style="width:{stats && stats.totalEvents ? Math.round(stats.pendingEvents / stats.totalEvents * 100) : 0}%"></i></span></div><div><span class="status-dot slate"></span><span>Total acara</span><strong>{(stats ? count(stats.totalEvents) : '—')}</strong></div></div>
       <a href="/admin/acara" class="secondary-link">Lihat semua acara <Icon name="arrow-up-right" size={15}/></a>
     </article>
     {#if role === 'penyelenggara'}
     <article class="panel">
-      <div class="panel-heading"><div><p class="eyebrow">PENDAFTARAN</p><h2>Peserta terbaru</h2></div><a href="/admin/peserta" class="view-all">Lihat semua <Icon name="arrow-up-right" size={16}/></a></div>
+      <div class="panel-heading"><div><h2>Peserta terbaru</h2></div><a href="/admin/peserta" class="view-all">Lihat semua <Icon name="arrow-up-right" size={16}/></a></div>
       {#if loading}<div class="loading-line"><span></span>Memuat peserta…</div>{:else if participants.length === 0}<EmptyState icon="users" title="Belum ada pendaftar" description="Pendaftar yang masuk akan ditampilkan di sini." />{:else}<div class="simple-list">{#each participants.slice(0,5) as participant (participant.id)}<div class="list-row"><span class="avatar">{participant.name.slice(0,1).toUpperCase()}</span><div class="list-copy"><strong>{participant.name}</strong><small>{participant.eventTitle} · {dateLabel(participant.registeredAt)}</small></div><span class={`status status-${participant.status}`}>{participant.status === 'registered' ? 'Terdaftar' : 'Dibatalkan'}</span></div>{/each}</div>{/if}
     </article>
     <article class="panel">
-      <div class="panel-heading"><div><p class="eyebrow">SERTIFIKAT</p><h2>Sertifikat terbaru</h2></div><a href="/admin/sertifikat" class="view-all">Lihat semua <Icon name="arrow-up-right" size={16}/></a></div>
+      <div class="panel-heading"><div><h2>Sertifikat terbaru</h2></div><a href="/admin/sertifikat" class="view-all">Lihat semua <Icon name="arrow-up-right" size={16}/></a></div>
       {#if loading}<div class="loading-line"><span></span>Memuat sertifikat…</div>{:else if certificates.length === 0}<EmptyState icon="certificate" title="Belum ada sertifikat" description="Sertifikat yang diterbitkan dari data kehadiran akan muncul di sini." />{:else}<div class="simple-list">{#each certificates.slice(0,5) as certificate (certificate.id)}<div class="list-row"><span class="certificate-mark"><Icon name="certificate" size={18}/></span><div class="list-copy"><strong>{certificate.participant}</strong><small>{certificate.event}</small></div><span class="certificate-number">{certificate.certificateNumber ?? 'Belum terbit'}</span></div>{/each}</div>{/if}
     </article>
     {/if}
     {#if role === 'admin'}
     <article class="panel admin-shortcuts">
-      <div class="panel-heading"><div><p class="eyebrow">PENGELOLAAN PLATFORM</p><h2>Akses Administrator</h2></div></div>
+      <div class="panel-heading"><div><h2>Akses Administrator</h2></div></div>
       <div class="shortcut-links">
         <a href="/admin/pengguna">Kelola akun dan role <Icon name="arrow-up-right" size={15}/></a>
         <a href="/admin/template-sertifikat">Kelola template sertifikat <Icon name="arrow-up-right" size={15}/></a>
@@ -91,5 +91,63 @@
 </div>
 
 <style>
-.shortcut-links{display:grid;gap:8px;padding:0 18px 18px}.shortcut-links a{display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--border);border-radius:8px;color:var(--accent-text);font-size:11px}.dashboard{max-width:1600px;margin:0 auto}.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:25px}.eyebrow{margin:0 0 8px;color:var(--accent-text);font-size:9px;font-weight:800;letter-spacing:1.35px}.page-heading h1{margin:0 0 8px;font-size:29px;letter-spacing:-.8px}.subtitle{margin:0;color:var(--muted);font-size:12px;line-height:1.7}.refresh,.view-all,.secondary-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:11px;font-weight:650}.refresh{height:39px;padding:0 13px;border:1px solid var(--border-strong);border-radius:9px;background:var(--surface);color:var(--text-2)}.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:15px}.content-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:15px}.panel{min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:13px;background:var(--surface-2)}.wide-panel{grid-column:auto}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px 21px;border-bottom:1px solid var(--border)}.panel-heading h2{margin:0;font-size:15px;letter-spacing:-.2px}.panel-heading .eyebrow{margin-bottom:5px}.panel-heading> :global(svg){color:var(--accent-text)}.view-all,.secondary-link{color:var(--accent-text);white-space:nowrap}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th{padding:12px 18px;background:var(--surface);color:var(--muted);font-size:9px;letter-spacing:.5px;text-transform:uppercase}td{padding:14px 18px;border-top:1px solid var(--border);color:var(--text-2);font-size:11px}td strong,td small{display:block}td strong{max-width:260px;overflow:hidden;color:var(--text);text-overflow:ellipsis;font-size:11px}td small{margin-top:5px;color:var(--muted);font-size:10px}.status{display:inline-flex;align-items:center;padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface-3);color:var(--text-2);font-size:9px}.status-published,.status-registered{border-color:var(--ok-text);background:var(--ok-bg);color:var(--ok-text)}.status-pending{border-color:var(--warn-text);background:var(--warn-bg);color:var(--warn-text)}.status-draft{color:var(--text-2)}.status-rejected,.status-cancelled{border-color:var(--err-text);background:var(--err-bg);color:var(--err-text)}.status-completed{border-color:var(--border-strong);background:var(--surface-3);color:var(--accent-text)}.status-summary{padding:10px 20px 5px}.status-summary>div{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--border);color:var(--text-2);font-size:11px}.status-summary>div:last-child{border-bottom:0}.status-summary strong{margin-left:auto;color:var(--text);font-size:13px}.status-dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}.status-dot.blue{background:var(--accent)}.status-dot.amber{background:var(--warn-text)}.status-dot.slate{background:var(--border-strong)}.secondary-link{margin:5px 20px 18px}.simple-list{padding:4px 20px 10px}.list-row{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid var(--border)}.list-row:last-child{border-bottom:0}.avatar,.certificate-mark{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;border-radius:10px;background:var(--surface-3);color:var(--accent-text);font-size:13px;font-weight:700}.certificate-mark{background:var(--surface-3);color:var(--accent-text)}.list-copy{display:grid;gap:5px;min-width:0;flex:1}.list-copy strong{overflow:hidden;color:var(--text);text-overflow:ellipsis;white-space:nowrap;font-size:11px}.list-copy small{overflow:hidden;color:var(--muted);text-overflow:ellipsis;white-space:nowrap;font-size:10px}.certificate-number{max-width:100px;overflow:hidden;color:var(--muted);text-overflow:ellipsis;font-size:9px}.error-banner{display:flex;align-items:center;gap:10px;margin-bottom:15px;padding:12px 14px;border:1px solid var(--err-text);border-radius:9px;background:var(--surface);color:var(--err-text);font-size:11px}.loading-line{display:flex;align-items:center;gap:10px;padding:35px 20px;color:var(--muted);font-size:11px}.loading-line span{width:14px;height:14px;border:2px solid var(--border-strong);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr 1fr}.wide-panel{grid-column:1/-1}}@media(max-width:720px){.page-heading{align-items:flex-start;flex-direction:column}.page-heading h1{font-size:25px}.stats-grid{gap:9px}.content-grid{grid-template-columns:1fr}.wide-panel{grid-column:auto}.panel-heading{padding:17px}.stats-grid :global(.stat-card){padding:14px;gap:10px}.stats-grid :global(.stat-info strong){font-size:23px}.stats-grid :global(.stat-icon){width:36px;height:36px}.stats-grid :global(.stat-info small){font-size:9px}}
+.dashboard{max-width:1440px;margin:0 auto}
+.page-heading{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:20px}
+.page-heading h1{margin:0 0 4px;font-size:22px;line-height:1.25;letter-spacing:-.02em;font-weight:600}
+.subtitle{margin:0;color:var(--text-2);font-size:13px;line-height:1.5;max-width:64ch}
+.refresh,.view-all,.secondary-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
+.refresh{height:32px;padding:0 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text)}
+.refresh:hover{background:var(--surface-2)}
+.refresh:focus-visible,.view-all:focus-visible,.secondary-link:focus-visible,.shortcut-links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-bottom:16px;border:1px solid var(--border);border-radius:10px;background:var(--border);overflow:hidden}
+.content-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.panel{min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.panel-heading h2{margin:0;font-size:13px;font-weight:600}
+.panel-heading> :global(svg){color:var(--muted)}
+.view-all,.secondary-link{color:var(--accent-text);white-space:nowrap;font-size:12px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+th{padding:9px 16px;background:var(--surface-2);border-bottom:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:500}
+td{padding:11px 16px;border-top:1px solid var(--border);color:var(--text-2);font-size:13px;font-variant-numeric:tabular-nums}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover{background:var(--surface-2)}
+td strong,td small{display:block}
+td strong{max-width:280px;overflow:hidden;color:var(--text);text-overflow:ellipsis;font-size:13px;font-weight:500}
+td small{margin-top:2px;color:var(--muted);font-size:12px}
+.status{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:99px;background:var(--surface-3);color:var(--text-2);font-size:12px}
+.status::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.status-published,.status-registered{background:var(--ok-bg);color:var(--ok-text)}
+.status-pending{background:var(--warn-bg);color:var(--warn-text)}
+.status-rejected,.status-cancelled{background:var(--err-bg);color:var(--err-text)}
+.status-completed{background:var(--accent-soft);color:var(--accent-text)}
+.status-summary{padding:4px 16px 0}
+.status-summary>div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 10px;padding:12px 0;border-bottom:1px solid var(--border);color:var(--text-2);font-size:13px}
+.status-summary>div:last-child{border-bottom:0}
+.status-summary strong{color:var(--text);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.status-dot.blue{background:var(--accent)}.status-dot.amber{background:var(--warn-text)}.status-dot.slate{background:var(--border-strong)}
+.meter{grid-column:1/-1;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:2px;background:var(--accent)}
+.meter.amber i{background:var(--warn-text)}
+.secondary-link{margin:6px 16px 14px}
+.simple-list{padding:2px 16px 6px}
+.list-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border)}
+.list-row:last-child{border-bottom:0}
+.avatar,.certificate-mark{display:grid;place-items:center;flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);font-size:12px;font-weight:600}
+.certificate-mark{border-radius:8px}
+.list-copy{display:grid;gap:1px;min-width:0;flex:1}
+.list-copy strong{overflow:hidden;color:var(--text);text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:500}
+.list-copy small{overflow:hidden;color:var(--muted);text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.certificate-number{max-width:110px;overflow:hidden;color:var(--muted);text-overflow:ellipsis;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.shortcut-links{display:grid;padding:0 16px 8px}
+.shortcut-links a{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);color:var(--accent-text);font-size:13px}
+.shortcut-links a:last-child{border-bottom:0}
+.error-banner{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:10px 14px;border-radius:8px;background:var(--err-bg);color:var(--err-text);font-size:13px}
+.loading-line{display:flex;align-items:center;gap:10px;padding:32px 16px;color:var(--muted);font-size:13px}
+.loading-line span{width:14px;height:14px;border:2px solid var(--border-strong);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.loading-line span{animation-duration:2s}}
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr 1fr}.wide-panel{grid-column:1/-1}}
+@media(max-width:720px){.page-heading{align-items:flex-start;flex-direction:column}.content-grid{grid-template-columns:1fr}.wide-panel{grid-column:auto}}
 </style>

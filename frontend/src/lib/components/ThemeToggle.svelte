@@ -31,10 +31,11 @@
 </div>
 
 <style>
-  .theme-toggle { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2)}
-  button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 650; cursor: pointer}
-  button:hover { color: var(--text)}
-  button.active { background: var(--accent); color: var(--text)}
-  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px}
-  @media (max-width: 720px) { button { padding: 0 8px} button span { display: none} }
+  .theme-toggle { display: inline-flex; gap: 6px }
+  button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 99px; background: var(--surface); color: var(--text-2); font-size: 13px; cursor: pointer }
+  button:hover { background: var(--surface-2); color: var(--text) }
+  button.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); font-weight: 500 }
+  button.active::before { content: '\2713'; font-size: 11px; font-weight: 700 }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+  @media (max-width: 720px) { button span { display: none } button { padding: 0 9px } }
 </style>

@@ -70,9 +70,35 @@
 </section>
 
 <style>
-  .page{max-width:1200px;margin:auto;color:var(--text)}.breadcrumb{color:var(--muted);font-size:11px;margin-bottom:9px}h1{margin:0 0 8px;font-size:27px}.subtitle{margin:0 0 24px;color:var(--muted);font-size:12px}
-  .issue-note{margin:0 0 18px;padding:13px 15px;border:1px solid var(--border-strong);border-radius:9px;background:var(--surface);font-size:11px;line-height:1.6}.issue-note strong{color:var(--text)}.issue-note p{margin:5px 0 0;color:var(--muted)}
-  .summary,.panel{border:1px solid var(--border);border-radius:11px;background:var(--surface-2)}.summary{display:inline-grid;min-width:220px;padding:18px;margin-bottom:18px;gap:8px}.summary span,.panel-head p,small{color:var(--muted);font-size:11px}.summary strong{display:block;font-size:27px;margin-top:7px}
-  .toolbar{display:flex;margin-bottom:15px}input{width:100%;padding:12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px}.panel{overflow:hidden}.panel-head{padding:18px;border-bottom:1px solid var(--border)}.panel-head h2{margin:0 0 7px;font-size:14px}.panel-head p{margin:0}
-  .table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:12px}th,td{padding:15px;border-bottom:1px solid var(--border)}th{background:var(--surface);color:var(--muted)}td strong,td small{display:block}td small{margin-top:5px}.number{color:var(--accent-text)}.state{padding:42px 20px;text-align:center;color:var(--muted);font-size:12px}.state strong{color:var(--text)}.state p{line-height:1.6}.error{color:var(--err-text)}
+.page{max-width:1200px;margin:auto;color:var(--text)}
+.breadcrumb{color:var(--muted);font-size:12px;margin-bottom:6px}
+h1{margin:0 0 4px;font-size:22px;line-height:1.25;letter-spacing:-.02em;font-weight:600}
+.subtitle{margin:0 0 20px;color:var(--text-2);font-size:13px;line-height:1.5;max-width:64ch}
+.issue-note{margin:0 0 16px;padding:10px 14px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:13px;line-height:1.6}
+.issue-note strong{color:var(--text);font-weight:500}
+.issue-note p{margin:2px 0 0;color:var(--text-2)}
+.summary{display:inline-grid;min-width:200px;gap:4px;margin-bottom:16px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.summary span,.panel-head p,small{color:var(--text-2);font-size:12px}
+.summary strong{display:block;font-size:24px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.toolbar{display:flex;margin-bottom:12px}
+input{width:100%;padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px}
+input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{overflow:hidden;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.panel-head{padding:12px 16px;border-bottom:1px solid var(--border)}
+.panel-head h2{margin:0 0 2px;font-size:13px;font-weight:600}
+.panel-head p{margin:0;color:var(--muted)}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+th{padding:9px 16px;background:var(--surface-2);border-bottom:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:500}
+td{padding:11px 16px;border-bottom:1px solid var(--border);color:var(--text-2);font-size:13px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td strong,td small{display:block}
+td strong{color:var(--text);font-weight:500}
+td small{margin-top:2px;color:var(--muted)}
+.number{color:var(--text-2);font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.state{padding:40px 20px;text-align:center;color:var(--muted);font-size:13px}
+.state strong{color:var(--text);font-weight:500}
+.state p{line-height:1.6}
+.error{color:var(--err-text)}
 </style>

@@ -3,12 +3,13 @@
   let { icon = 'calendar', title, description }: { icon?: string; title: string; description: string } = $props();
 </script>
 <div class="empty-state">
-  <span class="empty-icon"><Icon name={icon} size={24}/></span>
+  <span class="empty-icon"><Icon name={icon} size={20}/></span>
   <strong>{title}</strong>
   <p>{description}</p>
 </div>
 <style>
-  .empty-state{display:flex;min-height:165px;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:25px;text-align:center}
-  .empty-icon{display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--border-strong);border-radius:14px;background:var(--surface-3);color:var(--accent-text)}
-  strong{color:var(--text);font-size:12px}p{max-width:310px;margin:0;color:var(--muted);font-size:11px;line-height:1.7}
+  .empty-state{display:flex;min-height:160px;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center}
+  .empty-icon{display:inline-flex;margin-bottom:4px;color:var(--muted)}
+  strong{color:var(--text);font-size:13px;font-weight:500}
+  p{max-width:320px;margin:0;color:var(--muted);font-size:12px;line-height:1.6}
 </style>

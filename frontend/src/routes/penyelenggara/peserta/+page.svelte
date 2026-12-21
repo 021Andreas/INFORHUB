@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FilterChips from '#lib/components/FilterChips.svelte';
   import { onMount } from 'svelte';
   import { api } from '#lib/api.js';
   import Icon from '#lib/components/Icon.svelte';
@@ -21,6 +22,7 @@
   let selectedEventId = $state<number | null>(null);
   let search = $state('');
   let statusFilter = $state('all');
+  let statusOptions = $derived([{ value: 'all', label: 'Semua', count: participants.length }, { value: 'registered', label: 'Terdaftar', count: participants.filter((p) => p.status === 'registered').length }, { value: 'cancelled', label: 'Dibatalkan', count: participants.filter((p) => p.status === 'cancelled').length }]);
   let selectedParticipant = $state<Participant | null>(null);
 
   onMount(async () => {
@@ -92,7 +94,7 @@
       </div>
     {/if}
   {:else}
-    <div class="event-banner"><div class="event-icon"><Icon name="calendar" size={22}/></div><div><span>ACARA DIPILIH</span><strong>{selectedEvent.title}</strong><small>{formatDate(selectedEvent.startAt)}{selectedEvent.location ? ` · ${selectedEvent.location}` : ''}</small></div></div>
+    <div class="event-banner"><div class="event-icon"><Icon name="calendar" size={22}/></div><div><span>Acara dipilih</span><strong>{selectedEvent.title}</strong><small>{formatDate(selectedEvent.startAt)}{selectedEvent.location ? ` · ${selectedEvent.location}` : ''}</small></div></div>
     <div class="stats">
       <article><span>Total pendaftaran</span><strong>{eventParticipants.length}</strong></article>
       <article><span>Terdaftar</span><strong>{eventParticipants.filter(p => p.status === 'registered').length}</strong></article>
@@ -100,7 +102,7 @@
     </div>
     <section class="panel">
       <div class="panel-head"><div><h2>Daftar Peserta</h2><p>Data hanya menampilkan pendaftar acara yang dipilih.</p></div><button class="secondary" onclick={exportCsv} disabled={!filteredParticipants.length}><Icon name="share" size={15}/> Ekspor CSV</button></div>
-      <div class="filters"><label><Icon name="search" size={17}/><input bind:value={search} placeholder="Cari nama, email, atau kode pendaftaran..." aria-label="Cari peserta"/></label><select bind:value={statusFilter} aria-label="Filter status"><option value="all">Semua status</option><option value="registered">Terdaftar</option><option value="cancelled">Dibatalkan</option></select><span class="count">{filteredParticipants.length} peserta</span></div>
+      <div class="filterbar"><label><Icon name="search" size={17}/><input bind:value={search} placeholder="Cari nama, email, atau kode pendaftaran..." aria-label="Cari peserta"/></label><FilterChips label="Status" options={statusOptions} bind:value={statusFilter} /><span class="count">{filteredParticipants.length} peserta</span></div>
       {#if participantsLoading}<div class="state">Memuat peserta acara...</div>{:else if filteredParticipants.length}
         <div class="table-wrap"><table><thead><tr><th>Peserta</th><th>Kode pendaftaran</th><th>Tanggal daftar</th><th>Status pendaftaran</th><th>Kehadiran</th><th>Sertifikat</th><th></th></tr></thead><tbody>
           {#each filteredParticipants as participant (participant.registrationId)}<tr><td><div class="person"><span class="avatar">{participant.name.trim().charAt(0).toUpperCase()}</span><span><strong>{participant.name}</strong><small>{participant.email}</small></span></div></td><td><code>{participant.registrationCode || '—'}</code></td><td>{formatDate(participant.registeredAt)}</td><td><span class="status" class:cancelled={participant.status === 'cancelled'}>{statusLabel[participant.status]}</span></td><td>{participant.attendanceStatus === 'present' ? 'Hadir' : 'Belum hadir'}</td><td>{participant.certificateNumber ?? 'Belum terbit'}</td><td><button class="detail" onclick={() => selectedParticipant = participant}>Detail</button></td></tr>{/each}
@@ -116,6 +118,73 @@
 {/if}
 
 <style>
-  .page{max-width:1500px;margin:auto;color:var(--text)}.heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:23px}.breadcrumb{color:var(--muted);font-size:11px;margin-bottom:8px}h1{font-size:27px;margin:0 0 7px}.heading p,.panel-head p,.modal-head p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}button,input,select{font:inherit}button{cursor:pointer}.secondary,.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text-2);font-size:11px}.primary{border-color:var(--accent);background:var(--accent);color:white}.secondary:disabled{opacity:.45;cursor:not-allowed}.event-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.event-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--accent-soft);color:var(--accent-text)}.event-banner{display:flex;align-items:center;gap:14px;padding:17px 19px;margin-bottom:15px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}.event-banner>div:last-child{display:grid;gap:5px}.event-banner span{font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700}.event-banner strong{font-size:15px}.event-banner small{font-size:10px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.stats article{display:grid;gap:8px;padding:17px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}.stats span{font-size:10px;color:var(--muted)}.stats strong{font-size:24px}.panel{overflow:hidden;border:1px solid var(--border);border-radius:11px;background:var(--surface-2)}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:19px}.panel-head h2{font-size:15px;margin:0 0 6px}.filters{display:flex;align-items:center;gap:10px;padding:0 19px 16px}.filters label{display:flex;align-items:center;gap:9px;flex:1;padding:0 11px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--muted)}.filters input{width:100%;min-width:0;padding:11px 0;border:0;outline:0;background:transparent;color:var(--text);font-size:11px}.filters select{padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);font-size:11px}.count{font-size:10px;color:var(--muted);white-space:nowrap}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th{padding:13px 16px;background:var(--surface);color:var(--muted);font-size:10px}td{padding:13px 16px;border-top:1px solid var(--border);color:var(--text-2);font-size:11px}.person{display:flex;align-items:center;gap:10px}.person>span:last-child{display:grid;gap:4px}.person strong{font-size:11px;color:var(--text)}.person small{font-size:10px;color:var(--muted)}.avatar{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);font-weight:700}code{color:var(--accent-text);font-size:10px}.status{padding:5px 8px;border-radius:20px;background:var(--ok-bg);color:var(--ok-text);font-size:10px}.status.cancelled{background:var(--err-bg);color:var(--err-text)}.detail{padding:7px 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--accent-text);font-size:10px}footer{padding:13px 18px;border-top:1px solid var(--border);font-size:10px;color:var(--muted)}.state{display:flex;min-height:250px;align-items:center;justify-content:center;flex-direction:column;gap:9px;padding:30px;text-align:center;color:var(--muted);font-size:12px}.state strong{color:var(--text);font-size:14px}.state p{max-width:380px;margin:0 0 8px;line-height:1.6}.alert{padding:12px 14px;margin-bottom:15px;border:1px solid var(--err-text);border-radius:8px;color:var(--err-text);font-size:11px}.backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:#02060bd9}.modal{width:100%;max-width:480px;padding:22px;border:1px solid var(--border-strong);border-radius:13px;background:var(--surface-2)}.modal-head{display:flex;justify-content:space-between;margin-bottom:20px}.modal-head h2{margin:0 0 5px;font-size:15px}.close{border:0;background:transparent;color:var(--text);font-size:25px}dl{display:grid;grid-template-columns:140px 1fr;gap:13px 10px;margin:0 0 22px}dt{font-size:11px;color:var(--muted)}dd{margin:0;font-size:11px;color:var(--text);overflow-wrap:anywhere}
-  @media(max-width:700px){.event-grid{grid-template-columns:1fr}.heading{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.filters{flex-wrap:wrap}.filters label{flex-basis:100%}.filters select{flex:1}.panel-head{align-items:flex-start;flex-direction:column}dl{grid-template-columns:1fr;gap:5px}dd{margin-bottom:8px}}
+.page{max-width:1500px;margin:auto;color:var(--text)}
+.heading{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:20px}
+.breadcrumb{font-size:12px;color:var(--muted);margin-bottom:6px}
+h1{font-size:22px;line-height:1.25;letter-spacing:-.02em;font-weight:600;margin:0 0 4px}
+.heading p{font-size:13px;color:var(--text-2);margin:0;max-width:64ch;line-height:1.5}
+button,input,select{font:inherit}button{cursor:pointer}
+.secondary,.primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;text-decoration:none}
+.secondary:hover{background:var(--surface-2)}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.primary:hover{filter:brightness(1.08)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.event-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;gap:1px;margin-bottom:16px;border:1px solid var(--border);border-radius:10px;background:var(--border);overflow:hidden}
+.stats article{display:grid;gap:4px;padding:14px 16px;background:var(--surface)}
+.stats span{font-size:12px;color:var(--text-2)}
+.stats strong{font-size:24px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.panel{overflow:hidden;border:1px solid var(--border);border-radius:10px;background:var(--surface);margin-bottom:16px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.panel-head h2{font-size:13px;font-weight:600;margin:0 0 2px}
+.panel-head p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+th{padding:9px 16px;background:var(--surface-2);border-bottom:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:500}
+td{padding:11px 16px;border-top:1px solid var(--border);font-size:13px;color:var(--text-2)}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover{background:var(--surface-2)}
+.state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:200px;padding:30px;text-align:center;color:var(--muted);font-size:13px}
+.state strong{color:var(--text);font-size:14px;font-weight:500}
+.state p{max-width:380px;margin:0 0 6px;line-height:1.6}
+.alert,.success{padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:13px}
+.alert{color:var(--err-text);background:var(--err-bg)}
+.success{color:var(--ok-text);background:var(--ok-bg)}
+
+.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.event-banner{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:16px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.event-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:var(--accent-soft);color:var(--accent-text)}
+.event-banner>div:last-child{display:grid;gap:2px}
+.event-banner span{font-size:12px;color:var(--muted)}
+.event-banner strong{font-size:15px;font-weight:600}
+.event-banner small{font-size:12px;color:var(--text-2)}
+.filterbar{display:grid;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.filterbar label{display:flex;align-items:center;gap:8px;flex:1;padding:0 10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--muted)}
+.filterbar input{width:100%;min-width:0;padding:8px 0;border:0;outline:0;background:transparent;color:var(--text);font-size:13px}
+.filterbar select{padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px}
+.count{font-size:12px;color:var(--muted);white-space:nowrap}
+.person{display:flex;align-items:center;gap:10px}
+.person>span:last-child{display:grid;gap:1px}
+.person strong{font-size:13px;font-weight:500;color:var(--text)}
+.person small{font-size:12px;color:var(--muted)}
+.avatar{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);font-size:12px;font-weight:600}
+code{font-family:ui-monospace,Menlo,monospace;color:var(--text-2);font-size:12px}
+.status{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:99px;background:var(--ok-bg);color:var(--ok-text);font-size:12px}
+.status::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.cancelled{background:var(--err-bg);color:var(--err-text)}
+.detail{padding:4px 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--accent-text);font-size:12px}
+.detail:hover{background:var(--surface-2)}
+footer{padding:10px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:#02060bd9}
+.modal{width:100%;max-width:480px;padding:20px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface)}
+.modal-head{display:flex;justify-content:space-between;margin-bottom:18px}
+.modal-head h2{margin:0 0 2px;font-size:15px;font-weight:600}
+.modal-head p{margin:0;font-size:12px;color:var(--muted)}
+.close{border:0;background:transparent;color:var(--text);font-size:24px;line-height:1}
+dl{display:grid;grid-template-columns:140px 1fr;gap:0;margin:0 0 20px;border-top:1px solid var(--border)}
+dt,dd{padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+dt{color:var(--muted)}
+dd{margin:0;color:var(--text);overflow-wrap:anywhere}
+@media(max-width:700px){.event-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.filterbar{flex-wrap:wrap}.filterbar label{flex-basis:100%}.filterbar select{flex:1}.panel-head{align-items:flex-start;flex-direction:column}dl{grid-template-columns:1fr}dt{border-bottom:0;padding-bottom:0}}
 </style>

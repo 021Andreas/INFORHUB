@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FilterChips from '#lib/components/FilterChips.svelte';
   import { onMount } from "svelte";
   import { api } from "#lib/api.js";
 
@@ -25,6 +26,10 @@
     );
   }));
 
+  const roleLabels: [string, string][] = [["mahasiswa", "Mahasiswa"], ["penyelenggara", "Penyelenggara"], ["admin", "Admin"]];
+  const accountLabels: [string, string][] = [["active", "Aktif"], ["pending_verification", "Menunggu verifikasi"], ["suspended", "Ditangguhkan"]];
+  let roleOptions = $derived([{ value: "Semua", label: "Semua", count: users.length }, ...roleLabels.map(([value, label]) => ({ value, label, count: users.filter((u) => u.role === value).length }))]);
+  let accountOptions = $derived([{ value: "Semua", label: "Semua", count: users.length }, ...accountLabels.map(([value, label]) => ({ value, label, count: users.filter((u) => u.status === value).length }))]);
   let activeCount = $derived(users.filter((user) => user.status === "active").length);
   let adminCount = $derived(users.filter((user) => user.role === "admin").length);
 
@@ -66,20 +71,10 @@
   </div>
 
   <section class="panel">
-    <div class="filters">
+    <div class="filterbar">
       <input bind:value={search} placeholder="Cari nama atau email..." aria-label="Cari pengguna" />
-      <select bind:value={roleFilter} aria-label="Filter peran">
-        <option value="Semua">Semua peran</option>
-        <option value="mahasiswa">Mahasiswa</option>
-        <option value="penyelenggara">Penyelenggara</option>
-        <option value="admin">Admin</option>
-      </select>
-      <select bind:value={statusFilter} aria-label="Filter status">
-        <option value="Semua">Semua status</option>
-        <option value="active">Aktif</option>
-        <option value="pending_verification">Menunggu verifikasi</option>
-        <option value="suspended">Ditangguhkan</option>
-      </select>
+      <FilterChips label="Peran" options={roleOptions} bind:value={roleFilter} />
+      <FilterChips label="Status akun" options={accountOptions} bind:value={statusFilter} />
     </div>
     <div class="count">{filtered.length} pengguna ditemukan</div>
 
@@ -106,11 +101,39 @@
 </section>
 
 <style>
-  .page{max-width:1200px;margin:auto;color:var(--text)}.breadcrumb{color:var(--muted);font-size:11px;margin-bottom:9px}h1{margin:0 0 8px;font-size:27px}.subtitle{margin:0 0 24px;color:var(--muted);font-size:12px}
-  .access-note{margin:-10px 0 18px;padding:12px 14px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--muted);font-size:11px;line-height:1.6}.access-note strong{color:var(--text)}
-  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}.stats article,.panel{border:1px solid var(--border);border-radius:11px;background:var(--surface-2)}.stats article{padding:19px;display:grid;gap:10px}.stats span{color:var(--muted);font-size:11px}.stats strong{font-size:27px}.stats .blue{color:var(--accent-text)}
-  .panel{overflow:hidden}.filters{display:flex;gap:10px;padding:17px 18px 10px}input,select{min-width:0;padding:11px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);font-size:11px}input{flex:1}.count{padding:8px 18px 15px;color:var(--muted);font-size:11px}
-  .table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:12px}th,td{padding:15px;border-bottom:1px solid var(--border)}th{background:var(--surface);color:var(--muted)}td strong,td small{display:block}td strong{margin-bottom:5px}td small{color:var(--muted);font-size:10px}
-  .status{padding:5px 9px;border-radius:20px;background:var(--warn-bg);color:var(--warn-text);font-size:10px}.status.active{background:var(--ok-bg);color:var(--ok-text)}.state{padding:42px 20px;text-align:center;color:var(--muted);font-size:12px}.state strong{color:var(--text)}.state p{line-height:1.6}.error{color:var(--err-text)}
-  @media(max-width:700px){.stats{grid-template-columns:1fr}.filters{flex-direction:column}}
+.page{max-width:1200px;margin:auto;color:var(--text)}
+.breadcrumb{color:var(--muted);font-size:12px;margin-bottom:6px}
+h1{margin:0 0 4px;font-size:22px;line-height:1.25;letter-spacing:-.02em;font-weight:600}
+.subtitle{margin:0 0 20px;color:var(--text-2);font-size:13px;line-height:1.5;max-width:64ch}
+.access-note{margin:0 0 16px;padding:10px 14px;border-radius:8px;background:var(--warn-bg);color:var(--warn-text);font-size:13px;line-height:1.6}
+.access-note strong{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-bottom:16px;border:1px solid var(--border);border-radius:10px;background:var(--border);overflow:hidden}
+.stats article{display:grid;gap:4px;padding:14px 16px;background:var(--surface)}
+.stats span{color:var(--text-2);font-size:12px}
+.stats strong{font-size:24px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats .blue{color:var(--accent-text)}
+.panel{overflow:hidden;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.filters{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border)}
+input,select{min-width:0;padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px}
+input{flex:1}
+input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.count{padding:10px 16px;border-bottom:1px solid var(--border);color:var(--muted);font-size:12px}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+th{padding:9px 16px;background:var(--surface-2);border-bottom:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:500}
+td{padding:11px 16px;border-bottom:1px solid var(--border);color:var(--text-2);font-size:13px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td strong,td small{display:block}
+td strong{color:var(--text);font-weight:500}
+td small{margin-top:2px;color:var(--muted);font-size:12px}
+.status{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:99px;background:var(--warn-bg);color:var(--warn-text);font-size:12px}
+.status::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.active{background:var(--ok-bg);color:var(--ok-text)}
+.state{padding:40px 20px;text-align:center;color:var(--muted);font-size:13px}
+.state strong{color:var(--text);font-weight:500}
+.state p{line-height:1.6}
+.error{color:var(--err-text)}
+@media(max-width:700px){.stats{grid-template-columns:1fr}.filters{flex-direction:column}}
+.filterbar{display:grid;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}.filterbar input{width:100%}
 </style>

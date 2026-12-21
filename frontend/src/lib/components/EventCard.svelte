@@ -76,26 +76,30 @@
 {/if}
 
 <style>
-  .card { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); text-align: left; text-decoration: none; font: inherit; cursor: pointer; transition: .18s }
-  .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 24px -14px #0004 }
-  .date { grid-row: span 2; display: grid; place-items: center; align-content: center; width: 56px; height: 60px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); line-height: 1 }
-  .date b { font-size: 22px; font-weight: 800; letter-spacing: -.02em }
-  .date i { margin-top: 3px; font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase }
-  h3 { margin: 0; align-self: end; font-size: 15px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere }
-  .loc { display: flex; align-items: center; gap: 5px; min-width: 0; align-self: start; color: var(--muted); font-size: 13px }
+.card { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); text-align: left; text-decoration: none; font: inherit; cursor: pointer; transition: background .12s, border-color .12s }
+  .card:hover { border-color: var(--border-strong); background: var(--surface-2) }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+  .date { grid-row: span 2; align-self: start; display: grid; place-items: center; width: 44px; padding: 5px 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); line-height: 1.1 }
+  .date b { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums }
+  .date i { font-style: normal; font-size: 11px; color: var(--muted) }
+  .date i::first-letter { text-transform: uppercase }
+  h3 { margin: 0; align-self: end; font-size: 14px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere }
+  .loc { display: flex; align-items: center; gap: 5px; min-width: 0; align-self: start; color: var(--muted); font-size: 12px }
   .loc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
   .loc :global(svg) { flex: none }
-  .pill { grid-row: 1; grid-column: 3; align-self: start; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 600 }
+  .pill { grid-row: 1; grid-column: 3; align-self: start; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 12px }
+  .pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor }
   .pill.ok { background: var(--ok-bg); color: var(--ok-text) }
   .pill.wait { background: var(--warn-bg); color: var(--warn-text) }
   .pill.err { background: var(--err-bg); color: var(--err-text) }
   .pill.done { background: var(--surface-3); color: var(--text-2) }
-  .foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--text-2); font-size: 13px }
+  .foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--text-2); font-size: 12px }
   .att { flex: 0 0 100%; display: flex; align-items: center; gap: 12px }
-  .bar { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden }
+  .bar { flex: 1; height: 5px; border-radius: 99px; background: var(--surface-3); overflow: hidden }
   .bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent) }
-  .cnt { white-space: nowrap; font-weight: 600 }
-  .act { display: inline-flex; align-items: center; gap: 5px; color: var(--accent-text); font-weight: 600; white-space: nowrap }
-  .act :global(svg) { transition: transform .18s }
-  .card:hover .act :global(svg) { transform: translate(2px, -2px) }
+  .cnt { white-space: nowrap; font-weight: 500; font-variant-numeric: tabular-nums }
+  .act { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-text); font-weight: 500; white-space: nowrap }
+  .act :global(svg) { transition: transform .12s }
+  .card:hover .act :global(svg) { transform: translate(1px, -1px) }
+  @media (prefers-reduced-motion: reduce) { .card, .act :global(svg) { transition: none } }
 </style>

@@ -1,5 +1,6 @@
 
 <script lang="ts">
+  import FilterChips from '#lib/components/FilterChips.svelte';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import { api } from '#lib/api.js';
@@ -35,6 +36,8 @@
   });
   let search = $state('');
   let statusFilter = $state('all');
+  const statusLabels: [string, string][] = [['draft', 'Draft'], ['published', 'Dipublikasikan'], ['pending', 'Menunggu persetujuan'], ['rejected', 'Ditolak'], ['completed', 'Selesai']];
+  let statusOptions = $derived([{ value: 'all', label: 'Semua', count: events.length }, ...statusLabels.map(([value, label]) => ({ value, label, count: events.filter((e) => e.status === value).length }))]);
 
   const statusLabels: Record<EventStatus, string> = {
     draft: 'Draft',
@@ -135,8 +138,10 @@
         <p>{role === 'admin' ? 'Acara berstatus menunggu persetujuan perlu ditinjau administrator.' : 'Daftar acara yang dikelola oleh akun penyelenggara ini.'}</p>
       </div>
 
-      <div class="filters">
-        <label class="search">
+    </div>
+
+    <div class="filterbar">
+      <label class="search">
           <Icon name="search" size={18}/>
           <input
             bind:value={search}
@@ -144,16 +149,7 @@
             aria-label="Cari acara"
           />
         </label>
-
-        <select bind:value={statusFilter} aria-label="Filter status">
-          <option value="all">Semua status</option>
-          <option value="draft">Draft</option>
-          <option value="published">Dipublikasikan</option>
-          <option value="pending">Menunggu persetujuan</option>
-          <option value="rejected">Ditolak</option>
-          <option value="completed">Selesai</option>
-        </select>
-      </div>
+      <FilterChips label="Status" options={statusOptions} bind:value={statusFilter} />
     </div>
 
     {#if filteredEvents.length > 0}
@@ -233,66 +229,61 @@
 </section>
 
 <style>
-  .events-page { max-width: 1600px; margin: auto; color: var(--text)}
-  .heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px}
-  .breadcrumb { color: var(--muted); font-size: 11px; margin-bottom: 9px}
-  h1 { font-size: 27px; margin: 0 0 6px}
-  .heading p, .toolbar p { margin: 0; color: var(--muted); font-size: 12px}
-  button { cursor: pointer}
-  .primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border: 0; border-radius: 8px; background: var(--accent); color: white; font-size: 12px; font-weight: 650}
-  .primary-button:hover { background: var(--accent)}
-  .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px}
-  .summary-card { padding: 17px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2)}
-  .summary-card span { display: block; color: var(--muted); font-size: 11px; margin-bottom: 9px}
-  .summary-card strong { font-size: 25px}
-  .panel { overflow: hidden; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2)}
-  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px}
-  .toolbar h2 { margin: 0 0 6px; font-size: 15px}
-  .filters { display: flex; gap: 9px}
-  .search, .filters select { display: flex; align-items: center; gap: 8px; min-height: 39px; padding: 0 11px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text-2)}
-  .search input { width: 190px; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 11px}
-  .filters select { font-size: 11px}
-  .table-wrap { overflow-x: auto}
-  table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap}
-  th { padding: 13px 17px; color: var(--muted); background: var(--surface); font-size: 10px; font-weight: 600}
-  td { padding: 14px 17px; border-top: 1px solid var(--border); color: var(--text-2); font-size: 11px}
-  .event-cell { display: flex; align-items: center; gap: 10px; max-width: 230px; white-space: normal}
-  .event-cell img, .poster-placeholder { width: 43px; height: 43px; flex-shrink: 0; object-fit: cover; border-radius: 7px}
-  .poster-placeholder { display: grid; place-items: center; background: var(--surface-3); color: var(--accent-text); font-size: 20px}
-  .event-cell strong { color: var(--text); font-size: 11px}
-  .status { display: inline-block; padding: 5px 8px; border-radius: 20px; font-size: 10px}
-  .status.published { background: var(--ok-bg); color: var(--ok-text)}
-  .status.draft { background: var(--warn-bg); color: var(--warn-text)}
-  .status.rejected { background: var(--err-bg); color: var(--err-text)}
-  .status.pending { background: var(--surface-3); color: var(--accent-text)}
-  .status.completed { background: var(--surface-3); color: var(--accent-text)}
-  .edit-button { padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface-3); color: var(--accent-text); font-size: 10px}
-  .empty { display: flex; min-height: 300px; align-items: center; justify-content: center; flex-direction: column; padding: 30px; text-align: center}
-  .empty-icon { margin-bottom: 12px; color: var(--muted); font-size: 40px}
-  .empty h3 { margin: 0 0 7px; font-size: 15px}
-  .empty p { margin: 0 0 17px; color: var(--muted); font-size: 12px}
-  .panel-footer { padding: 13px 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 10px}
-
-  .action-error{margin:0 0 16px;padding:12px 14px;border:1px solid var(--err-text);border-radius:8px;background:var(--err-bg);color:var(--err-text);font-size:12px}
-  .moderation-actions{display:flex;gap:7px}
-  .approve-button,.reject-button{padding:7px 9px;border:1px solid transparent;border-radius:6px;font-size:10px;font-weight:650;cursor:pointer}
-  .approve-button{background:var(--ok-bg);color:var(--ok-text);border-color:var(--ok-text)}
-  .reject-button{background:var(--err-bg);color:var(--err-text);border-color:var(--err-text)}
-  .approve-button:disabled,.reject-button:disabled{opacity:.55;cursor:wait}
-  .muted-action{color:var(--muted);font-size:10px}
-  @media (max-width: 900px) {
-    .summary { grid-template-columns: repeat(2, minmax(0, 1fr))}
-    .toolbar { align-items: flex-start; flex-direction: column}
-    .filters { width: 100%}
-    .search { flex: 1}
-    .search input { width: 100%; min-width: 0}
-  }
-  @media (max-width: 520px) {
-    .heading { align-items: flex-start; flex-direction: column}
-    .summary { gap: 8px}
-    .summary-card { padding: 13px}
-    .summary-card strong { font-size: 21px}
-    .filters { flex-direction: column}
-    .filters select { min-height: 38px}
-  }
+.events-page{max-width:1440px;margin:auto;color:var(--text)}
+.heading{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:20px}
+.breadcrumb{color:var(--muted);font-size:12px;margin-bottom:6px}
+h1{font-size:22px;line-height:1.25;letter-spacing:-.02em;font-weight:600;margin:0 0 4px}
+.heading p,.toolbar p{margin:0;color:var(--text-2);font-size:13px;line-height:1.5}
+.toolbar p{color:var(--muted);font-size:12px}
+button{cursor:pointer;font:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;font-size:13px;font-weight:500}
+.primary-button:hover{filter:brightness(1.08)}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-bottom:16px;border:1px solid var(--border);border-radius:10px;background:var(--border);overflow:hidden}
+.summary-card{display:grid;gap:4px;padding:14px 16px;background:var(--surface)}
+.summary-card span{color:var(--text-2);font-size:12px}
+.summary-card strong{font-size:24px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.panel{overflow:hidden;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.toolbar h2{margin:0 0 2px;font-size:13px;font-weight:600}
+.filters{display:flex;gap:8px}
+.search,.filters select{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text-2)}
+.search input{width:200px;border:0;outline:0;background:transparent;color:var(--text);font-size:13px}
+.search input:focus-visible{outline:0}
+.filters select{font-size:13px;color:var(--text)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+th{padding:9px 16px;color:var(--muted);background:var(--surface-2);border-bottom:1px solid var(--border);font-size:12px;font-weight:500}
+td{padding:11px 16px;border-top:1px solid var(--border);color:var(--text-2);font-size:13px}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover{background:var(--surface-2)}
+.event-cell{display:flex;align-items:center;gap:10px;max-width:280px;white-space:normal}
+.event-cell img,.poster-placeholder{width:36px;height:36px;flex-shrink:0;object-fit:cover;border-radius:6px}
+.poster-placeholder{display:grid;place-items:center;background:var(--surface-3);color:var(--muted)}
+.event-cell strong{color:var(--text);font-size:13px;font-weight:500}
+.status{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:99px;font-size:12px;background:var(--surface-3);color:var(--text-2)}
+.status::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.published{background:var(--ok-bg);color:var(--ok-text)}
+.status.draft{background:var(--surface-3);color:var(--text-2)}
+.status.rejected{background:var(--err-bg);color:var(--err-text)}
+.status.pending{background:var(--warn-bg);color:var(--warn-text)}
+.status.completed{background:var(--accent-soft);color:var(--accent-text)}
+.edit-button{padding:4px 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--accent-text);font-size:12px;font-weight:500}
+.edit-button:hover{background:var(--surface-2)}
+.empty{display:flex;min-height:260px;align-items:center;justify-content:center;flex-direction:column;padding:30px;text-align:center}
+.empty-icon{margin-bottom:10px;color:var(--muted)}
+.empty h3{margin:0 0 4px;font-size:14px;font-weight:500}
+.empty p{margin:0 0 14px;color:var(--muted);font-size:13px}
+.panel-footer{padding:10px 16px;border-top:1px solid var(--border);color:var(--muted);font-size:12px}
+.action-error{margin:0 0 16px;padding:10px 14px;border-radius:8px;background:var(--err-bg);color:var(--err-text);font-size:13px}
+.moderation-actions,.organizer-actions{display:flex;align-items:center;gap:6px}
+.approve-button,.reject-button,.complete-button{padding:4px 10px;border:1px solid transparent;border-radius:6px;font-size:12px;font-weight:500}
+.approve-button,.complete-button{background:var(--ok-bg);color:var(--ok-text)}
+.reject-button{background:var(--err-bg);color:var(--err-text)}
+.approve-button:disabled,.reject-button:disabled,.complete-button:disabled,.edit-button:disabled{opacity:.55;cursor:wait}
+.muted-action{color:var(--muted);font-size:12px}
+.completed-label{color:var(--ok-text);font-size:12px;font-weight:500}
+@media(max-width:900px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{align-items:flex-start;flex-direction:column}.filters{width:100%}.search{flex:1}.search input{width:100%;min-width:0}}
+@media(max-width:520px){.filters{flex-direction:column}}
+.filterbar{display:grid;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}.filterbar .search{width:100%}.filterbar .search input{width:100%;min-width:0}
 </style>
