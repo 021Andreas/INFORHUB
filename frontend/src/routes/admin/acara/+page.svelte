@@ -34,18 +34,33 @@
       actionError = e instanceof Error ? e.message : 'Gagal memuat acara.';
     }
   });
-  let search = $state('');
-  let statusFilter = $state('all');
-  const statusLabels: [string, string][] = [['draft', 'Draft'], ['published', 'Dipublikasikan'], ['pending', 'Menunggu persetujuan'], ['rejected', 'Ditolak'], ['completed', 'Selesai']];
-  let statusOptions = $derived([{ value: 'all', label: 'Semua', count: events.length }, ...statusLabels.map(([value, label]) => ({ value, label, count: events.filter((e) => e.status === value).length }))]);
+let search = $state('');
+let statusFilter = $state('all');
 
-  const statusLabels: Record<EventStatus, string> = {
-    draft: 'Draft',
-    pending: 'Menunggu persetujuan',
-    published: 'Dipublikasikan',
-    rejected: 'Ditolak',
-    completed: 'Selesai'
-  };
+const statusOptionsLabels: [string, string][] = [
+  ['draft', 'Draft'],
+  ['published', 'Dipublikasikan'],
+  ['pending', 'Menunggu persetujuan'],
+  ['rejected', 'Ditolak'],
+  ['completed', 'Selesai']
+];
+
+const statusLabels: Record<EventStatus, string> = {
+  draft: 'Draft',
+  pending: 'Menunggu persetujuan',
+  published: 'Dipublikasikan',
+  rejected: 'Ditolak',
+  completed: 'Selesai'
+};
+
+let statusOptions = $derived([
+  { value: 'all', label: 'Semua', count: events.length },
+  ...statusOptionsLabels.map(([value, label]) => ({
+    value,
+    label,
+    count: events.filter((e) => e.status === value).length
+  }))
+]);
 
   let filteredEvents = $derived(
     events.filter((event) => {
