@@ -16,6 +16,9 @@ const conn = await mysql.createConnection({
   user: process.env.DB_USER ?? "root",
   password: process.env.DB_PASSWORD ?? "",
   database: process.env.DB_NAME ?? "inforhub_db",
+  ssl: {
+    minVersion: 'TLSv1.2'
+  }
 });
 
 try {
