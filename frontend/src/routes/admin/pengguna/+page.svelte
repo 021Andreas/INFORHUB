@@ -102,34 +102,34 @@
   }
 
   async function makeOrganizer(user: User) {
-    if (user.role !== 'mahasiswa') return;
+  if (user.role !== 'mahasiswa') return;
 
-    if (!confirm(`Jadikan ${user.name} sebagai penyelenggara?`)) {
-      return;
-    }
+  if (!confirm(`Jadikan ${user.name} sebagai penyelenggara?`)) return;
 
-    updatingUser = user.id;
-    error = '';
+  updatingUser = user.id;
+  error = '';
 
-    try {
-      await api(`/api/admin/user/${user.id}/role`, {
+  try {
+    const result = await api<{ user: User }>(
+      `/api/admin/user/${user.id}`,
+      {
         method: 'PATCH',
         body: { role: 'penyelenggara' }
-      });
+      }
+    );
 
-      users = users.map((u) =>
-        u.id === user.id
-          ? { ...u, role: 'penyelenggara' }
-          : u
-      );
-    } catch (e) {
-      error = e instanceof Error
-        ? e.message
-        : 'Gagal mengubah role pengguna.';
-    } finally {
-      updatingUser = null;
-    }
+    users = users.map((u) =>
+      u.id === user.id ? result.user : u
+    );
+
+  } catch (e) {
+    error = e instanceof Error
+      ? e.message
+      : 'Gagal mengubah role pengguna.';
+  } finally {
+    updatingUser = null;
   }
+}
 </script>
 
 <svelte:head>
@@ -144,13 +144,6 @@
   <p class="subtitle">
     Kelola identitas akun, peran pengguna, dan status verifikasi penyelenggara.
   </p>
-
-  <div class="access-note">
-    <strong>Catatan integrasi:</strong>
-    Halaman ini menampilkan data akun dari backend.
-    Perubahan role membutuhkan endpoint backend yang sesuai.
-  </div>
-
   <div class="stats">
     <article>
       <span>Total pengguna</span>
