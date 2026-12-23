@@ -1,5 +1,4 @@
-// Semua request frontend diarahkan ke backend terpisah.
-// Atur VITE_API_URL pada frontend/.env, misalnya http://localhost:3000.
+
 const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? (import.meta.env.DEV ? 'http://localhost:3000' : '');
 
 export class ApiError extends Error {
