@@ -65,7 +65,12 @@ export async function startSession(cookies: Cookies, userId: number) {
 }
 
 export function endSession(cookies: Cookies) {
-  cookies.delete(SESSION_COOKIE, { path: "/" });
+  cookies.delete(SESSION_COOKIE, {
+    path: "/",
+    httpOnly: true,
+    sameSite: cookieSameSite(),
+    secure: !dev || cookieSameSite() === "none",
+  });
 }
 
 // Role dan status diambil dari database tiap request, jadi akun yang
